@@ -96,11 +96,13 @@ in {
     pkgs.kdePackages.kdenlive
     showmethekey
     waywall
+    protonvpn-gui
 
     # Gnome keyring prompter for secrets
     pkgs.gcr
 
-    jre
+    #jre
+    openjdk25
 
     # (mathematica.override {
     #   webdoc = true;

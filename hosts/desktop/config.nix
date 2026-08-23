@@ -5,7 +5,7 @@
   host = {
     name = "desktop"; 
     nvidia = true;
-    extraAllowedTCPPorts = [ 22 ];
+    extraAllowedTCPPorts = [ 22 3000 42069];
     wallpaper = true;
     monitors = [
       # {
