@@ -14,7 +14,7 @@
   wayland.windowManager.hyprland = {
     enable = true;
     xwayland.enable = true;
-    configType = "hyprlang";
+    configType = "lua";
 
     settings = {
       monitor = map (monitor: let
@@ -31,9 +31,10 @@
         accel_profile = "flat";
       };
 
-      # This shouldn't be opt-out.
-      ecosystem.no_update_news = true;
-      ecosystem.no_donation_nag = true;
+      ecosystem = {
+        no_update_news = true;
+        no_donation_nag = true;
+      };
 
       general = {
         "col.inactive_border" = "rgba(00000000)";
@@ -45,7 +46,7 @@
 
         resize_on_border = true;
       };
-      
+
       cursor = {
         inactive_timeout = 2.5;
         no_hardware_cursors = true;
@@ -64,123 +65,117 @@
         damage_tracking = 0;
       };
 
-      # render.explicit_sync = 1;
-      # render.explicit_sync_kms = 0;
-
       exec = ([
-        # Reload font cache and launch eww status bars
         "fc-cache -f; eww kill; eww daemon; ${lib.concatMapStringsSep " & " (m: "eww open ${m.name}-status-bar") config.host.monitors}"
-      ] ++ 
-        (if config.user.desktop.enableWallpaper then [
-          ## On non-laptop devices, run swww for wallpapers
-          "swww kill; swww init;"
-        ] else [
-          ## On laptop devices, ensure swww is not running
-          "swww kill"
-        ])
-      );
+      ] ++ (if config.user.desktop.enableWallpaper then [
+        "pkill swww-daemon; swww-daemon &"
+      ] else [
+        "pkill swww-daemon"
+      ]));
 
-#      exec-once = [
-#        "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent &"
- #     ];
-
-      env = (if config.host.nvidia then [
+      env = lib.optionals config.host.nvidia [
         "LIBVA_DRIVER_NAME,nvidia"
         "XDG_SESSION_TYPE,wayland"
         "GBM_BACKEND,nvidia-drm"
         "__GLX_VENDOR_LIBRARY_NAME,nvidia"
-      ] else []);
-
-      bind = ([
-        ## Hyprland
-        "SUPER, R, exec, hyprctl reload" # reload hyprland
-        "SUPER, Q, killactive" # kill active window
-        "ALT, F5, killactive"
-        "SUPER_SHIFT_ALT, Escape, exit" # exit hyprland
-
-        ## Window Management
-        "SUPER, H, movefocus, l"
-        "SUPER, J, movefocus, d"
-        "SUPER, K, movefocus, u"
-        "SUPER, L, movefocus, r"
-        "SUPER_SHIFT, H, movewindow, l"
-        "SUPER_SHIFT, J, movewindow, d"
-        "SUPER_SHIFT, K, movewindow, u"
-        "SUPER_SHIFT, L, movewindow, r"
-        "SUPER, F, fullscreen"
-        "SUPER, Minus, togglefloating"
-
-        ## Window workspace
-        "SUPER, 1, workspace, 1"
-        "SUPER, 2, workspace, 2"
-        "SUPER, 3, workspace, 3"
-        "SUPER, 4, workspace, 4"
-        "SUPER, 5, workspace, 5"
-        "SUPER, 6, workspace, 6"
-        "SUPER, 7, workspace, 7"
-        "SUPER, 8, workspace, 8"
-        "SUPER, 9, workspace, 9"
-        "SUPER_SHIFT, 1, movetoworkspacesilent, 1"
-        "SUPER_SHIFT, 2, movetoworkspacesilent, 2"
-        "SUPER_SHIFT, 3, movetoworkspacesilent, 3"
-        "SUPER_SHIFT, 4, movetoworkspacesilent, 4"
-        "SUPER_SHIFT, 5, movetoworkspacesilent, 5"
-        "SUPER_SHIFT, 6, movetoworkspacesilent, 6"
-        "SUPER_SHIFT, 7, movetoworkspacesilent, 7"
-        "SUPER_SHIFT, 8, movetoworkspacesilent, 8"
-        "SUPER_SHIFT, 9, movetoworkspacesilent, 9"
-
-        "SUPER, W, swapactiveworkspaces, ${config.host.desktop.quickSwap.left} ${config.host.desktop.quickSwap.right}"
-        "SUPER, Left, focusmonitor, ${config.host.desktop.quickSwap.left}"
-        "SUPER, Right, focusmonitor, ${config.host.desktop.quickSwap.right}"
-
-        ## System
-        ",XF86AudioRaiseVolume, exec, pamixer -i 2"
-        ",XF86AudioLowerVolume, exec, pamixer -d 2"
-        ",XF86AudioMute, exec, amixer ssset 'Master' toggle"
-        ",XF86AudioPlay, exec, playerctl play-pause"
-        ",XF86AudioNext, exec, playerctl next"
-        ",XF86AudioPrev, exec, playerctl previous"
-
-        ## Modes
-        "SUPER, M, exec, minimal-mode toggle"
-
-        ## Quick Apps
-        "SUPER, T, exec, kitty"
-        "SUPER, V, exec, pavucontrol"
-        "SUPER, B, exec, blueman" # Bluetooth gui
-        "ALT, Space, exec, rofi -show drun"
-        ", Print, exec, grim -g \"\$(slurp)\" - | wl-copy"
-      ]) ++ (if config.host.laptop then [
-        ## Laptop Specific
-
-        ## Brightness
-        ",XF86MonBrightnessUp, exec, light -A 5%"
-        ",XF86MonBrightnessDown, exec, light -U 5%"
-      ] else []);
-      bindm = [
-        "SUPER_SHIFT,mouse:272,movewindow"
-      ];
-    
-      windowrule = [
-        "match:class ^(showmethekey-gtk)$ = noinitialfocus 1"
-        "match:class ^(showmethekey-gtk)$ = nofocus 1"
-        "match:class ^(showmethekey-gtk)$ = float 1"
-        "match:class ^(showmethekey-gtk)$ = pin 1"
-        "match:class ^(showmethekey-gtk)$ = opacity 0.0 override 0.0 override"
-        "match:class ^(showmethekey-gtk)$, decorate 0"
-
-        "match:class ^(pavucontrol)$ = float 1"
-        "match:class ^(blueman)$ = float 1"
-
-        "match:class ^(ninjabrainbot-Main)$, float 0"
-        "match:class ^(ninjabrainbot-Main)$, opacity 0.5"
-        "match:float 1 = noborder 1"
       ];
 
       layerrule = [
-        "match:namespace ^(rofi)$ = noanim 1"
+        {
+          "match:namespace" = "^(rofi)$";
+          no_anim = true;
+        }
       ];
     };
+
+    extraConfig = ''
+      local mod = "SUPER"
+
+      -- Hyprland
+      hl.bind(mod .. " + R", hl.dsp.exec_cmd("hyprctl reload"))
+      hl.bind(mod .. " + Q", hl.dsp.window.close())
+      hl.bind("ALT + F5", hl.dsp.window.close())
+      hl.bind(mod .. " + SHIFT + ALT + Escape", hl.dsp.exit())
+
+      -- Window Management
+      hl.bind(mod .. " + H", hl.dsp.window.focus({ direction = "l" }))
+      hl.bind(mod .. " + J", hl.dsp.window.focus({ direction = "d" }))
+      hl.bind(mod .. " + K", hl.dsp.window.focus({ direction = "u" }))
+      hl.bind(mod .. " + L", hl.dsp.window.focus({ direction = "r" }))
+      hl.bind(mod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
+      hl.bind(mod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }))
+      hl.bind(mod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
+      hl.bind(mod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
+      hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+      hl.bind(mod .. " + Minus", hl.dsp.window.float({ action = "toggle" }))
+
+      -- Workspaces 1–9
+      for i = 1, 9 do
+        hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = tostring(i) }))
+        hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = tostring(i), silent = true }))
+      end
+
+      -- Monitors
+      hl.bind(mod .. " + W", hl.dsp.workspace.swap_active("${config.host.desktop.quickSwap.left}", "${config.host.desktop.quickSwap.right}"))
+      hl.bind(mod .. " + Left", hl.dsp.monitor.focus("${config.host.desktop.quickSwap.left}"))
+      hl.bind(mod .. " + Right", hl.dsp.monitor.focus("${config.host.desktop.quickSwap.right}"))
+
+      -- System Media & Audio
+      hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pamixer -i 2"), { locked = true, repeating = true })
+      hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pamixer -d 2"), { locked = true, repeating = true })
+      hl.bind("XF86AudioMute", hl.dsp.exec_cmd("amixer sset 'Master' toggle"), { locked = true })
+      hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+      hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+      hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+
+      -- Modes
+      hl.bind(mod .. " + M", hl.dsp.exec_cmd("minimal-mode toggle"))
+
+      -- Quick Apps
+      hl.bind(mod .. " + T", hl.dsp.exec_cmd("kitty"))
+      hl.bind(mod .. " + V", hl.dsp.exec_cmd("pavucontrol"))
+      hl.bind(mod .. " + B", hl.dsp.exec_cmd("blueman"))
+      hl.bind("ALT + Space", hl.dsp.exec_cmd("rofi -show drun"))
+      hl.bind("Print", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | wl-copy]]))
+
+      -- Mouse Binds
+      hl.bind(mod .. " + SHIFT + mouse:272", hl.dsp.window.move(), { mouse = true })
+
+      -- Window Rules
+      hl.window_rule({
+        match            = { class = "^(showmethekey-gtk)$" },
+        no_initial_focus = true,
+        no_focus         = true,
+        float            = true,
+        pin              = true,
+        opacity          = "0.0 override 0.0 override",
+        decorate         = false,
+      })
+
+      hl.window_rule({
+        match = { class = "^(pavucontrol)$" },
+        float = true,
+      })
+
+      hl.window_rule({
+        match = { class = "^(blueman)$" },
+        float = true,
+      })
+
+      hl.window_rule({
+        match   = { class = "^(ninjabrainbot-Main)$" },
+        float   = false,
+        opacity = "0.5",
+      })
+
+      hl.window_rule({
+        match       = { float = true },
+        border_size = 0,
+      })
+    '' + lib.optionalString config.host.laptop ''
+      -- Laptop Brightness
+      hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("light -A 5%"), { locked = true, repeating = true })
+      hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("light -U 5%"), { locked = true, repeating = true })
+    '';
   };
 }
