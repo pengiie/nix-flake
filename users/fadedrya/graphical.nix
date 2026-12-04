@@ -55,9 +55,9 @@
         "WLR_NO_HARDWARE_CURSORS,1"
       ];
 
-      exec-once = [
-        "kitty"
-      ];
+#      exec-once = [
+#        "kitty"
+#      ];
       
 
       debug = {

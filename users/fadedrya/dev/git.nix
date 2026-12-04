@@ -1,11 +1,12 @@
 { ... }: {
   programs.git = {
     enable = true;
-    userName = "pengiie";
-    userEmail = "nathan@pengie.dev";
+    settings = {
+      user = {
+        name = "pengiie";
+        email = "nathan@pengie.dev";
+      };
 
-
-    extraConfig = {
       init.defaultBranch = "main";
       pull.rebase = true;
     };

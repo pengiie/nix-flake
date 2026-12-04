@@ -49,7 +49,7 @@ in {
     home = {
       username = config.user.name;
       homeDirectory = "/home/${config.user.name}";
-      stateVersion = "24.05";
+      stateVersion = "26.11";
 
       sessionVariables = {
         TERM = "kitty";
@@ -63,7 +63,7 @@ in {
         ripgrep
 
         # Bluetooth gui
-        blueberry
+        blueman
 
         # Audio patch and mixer
         qpwgraph

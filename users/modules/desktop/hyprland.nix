@@ -1,7 +1,7 @@
 { inputs, config, lib, pkgs, ... }: {
   home.packages = with pkgs; [
     libva
-    libsForQt5.qt5.qtwayland
+    qt5.qtwayland
     qt6.qtwayland
     grim
     slurp
@@ -14,6 +14,7 @@
   wayland.windowManager.hyprland = {
     enable = true;
     xwayland.enable = true;
+    configType = "hyprlang";
 
     settings = {
       monitor = map (monitor: let
@@ -43,7 +44,6 @@
         gaps_out = config.theme.spacing.margins.desktop;
 
         resize_on_border = true;
-        no_border_on_floating = true;
       };
       
       cursor = {
@@ -80,9 +80,9 @@
         ])
       );
 
-      exec-once = [
-        "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent &"
-      ];
+#      exec-once = [
+#        "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent &"
+ #     ];
 
       env = (if config.host.nvidia then [
         "LIBVA_DRIVER_NAME,nvidia"
@@ -148,7 +148,7 @@
         ## Quick Apps
         "SUPER, T, exec, kitty"
         "SUPER, V, exec, pavucontrol"
-        "SUPER, B, exec, blueberry" # Bluetooth gui
+        "SUPER, B, exec, blueman" # Bluetooth gui
         "ALT, Space, exec, rofi -show drun"
         ", Print, exec, grim -g \"\$(slurp)\" - | wl-copy"
       ]) ++ (if config.host.laptop then [
@@ -162,23 +162,24 @@
         "SUPER_SHIFT,mouse:272,movewindow"
       ];
     
-      windowrulev2 = [
-        "noinitialfocus,class:^(showmethekey-gtk)$"
-        "nofocus,class:^(showmethekey-gtk)$"
-        "float,class:^(showmethekey-gtk)$"
-        "pin,class:^(showmethekey-gtk)$"
-        "opacity 0.0 override 0.0 override,class:^(showmethekey-gtk)$"
-        "decorate 0,class:^(showmethekey-gtk)$"
+      windowrule = [
+        "match:class ^(showmethekey-gtk)$ = noinitialfocus 1"
+        "match:class ^(showmethekey-gtk)$ = nofocus 1"
+        "match:class ^(showmethekey-gtk)$ = float 1"
+        "match:class ^(showmethekey-gtk)$ = pin 1"
+        "match:class ^(showmethekey-gtk)$ = opacity 0.0 override 0.0 override"
+        "match:class ^(showmethekey-gtk)$, decorate 0"
 
-        "float,class:^(org\.pulseaudio\.pavucontrol)$"
-        "float,class:^(blueberry\.py)$"
+        "match:class ^(pavucontrol)$ = float 1"
+        "match:class ^(blueman)$ = float 1"
 
-        "float,class:^(ninjabrainbot-Main)$"
-        "opacity 0.5,class:^(ninjabrainbot-Main)$"
+        "match:class ^(ninjabrainbot-Main)$, float 0"
+        "match:class ^(ninjabrainbot-Main)$, opacity 0.5"
+        "match:float 1 = noborder 1"
       ];
 
-      layerrule = [ 
-        "noanim,rofi"
+      layerrule = [
+        "match:namespace ^(rofi)$ = noanim 1"
       ];
     };
   };

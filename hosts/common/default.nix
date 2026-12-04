@@ -20,7 +20,7 @@ in {
     options = "--delete-older-than 30d";
   };
 
-  system.stateVersion = "23.05";
+  system.stateVersion = "26.11";
 
   # Zsh shell
   programs.zsh.enable = true;
@@ -49,7 +49,8 @@ in {
   networking.networkmanager.enable = true;
 
   # Locale
-  time.timeZone = "America/New_fyork";
+  time.timeZone = "America/New_York";
+  time.hardwareClockInLocalTime = true;
   i18n.defaultLocale = "en_US.UTF-8";
 
   # DConf settings

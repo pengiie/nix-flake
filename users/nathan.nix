@@ -56,8 +56,8 @@ in {
   ];
 
   home.packages = with pkgs; lib.lists.optionals (!config.host.laptop) [
-    inputs.nixpkgs-unstable.legacyPackages.${system}.jetbrains.rust-rover
-    inputs.nixpkgs-unstable.legacyPackages.${system}.jetbrains.clion
+    #inputs.nixpkgs-unstable.legacyPackages.${system}.jetbrains.rust-rover
+    #inputs.nixpkgs-unstable.legacyPackages.${system}.jetbrains.clion
     vscode
     vscode-extensions.vadimcn.vscode-lldb
     osu-lazer-bin
@@ -79,7 +79,7 @@ in {
     })
 
     image-roll
-    wineWowPackages.waylandFull
+    wineWow64Packages.waylandFull
     winetricks
     opentabletdriver
     openvpn
@@ -99,7 +99,7 @@ in {
     protonvpn-gui
 
     # Gnome keyring prompter for secrets
-    pkgs.gcr
+    pkgs.gcr_4
 
     #jre
     openjdk25
